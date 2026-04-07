@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFAS Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-icon">A</div>
+                <h1>AFAS Hotel</h1>
+                <p class="tagline">Welkom bij het virtuele AFAS kantoor</p>
+            </div>
+            <div class="login-form">
+                <input type="text" id="username-input" placeholder="Kies je gebruikersnaam" maxlength="16" autocomplete="off">
+                <div class="avatar-picker">
+                    <p>Kies je avatar kleur:</p>
+                    <div class="color-options">
+                        <div class="color-option selected" data-color="#00A651" style="background:#00A651"></div>
+                        <div class="color-option" data-color="#0078D4" style="background:#0078D4"></div>
+                        <div class="color-option" data-color="#E74C3C" style="background:#E74C3C"></div>
+                        <div class="color-option" data-color="#F39C12" style="background:#F39C12"></div>
+                        <div class="color-option" data-color="#9B59B6" style="background:#9B59B6"></div>
+                        <div class="color-option" data-color="#1ABC9C" style="background:#1ABC9C"></div>
+                    </div>
+                </div>
+                <button id="login-btn">Betreed AFAS Hotel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" style="display:none">
+        <!-- Top Navigation -->
+        <div id="top-bar">
+            <div class="top-left">
+                <div class="logo-small">A</div>
+                <span class="hotel-name">AFAS Hotel</span>
+            </div>
+            <div class="top-center">
+                <span id="room-name-display">Lobby</span>
+            </div>
+            <div class="top-right">
+                <span id="user-display"></span>
+            </div>
+        </div>
+
+        <!-- Room Navigator -->
+        <div id="room-navigator" style="display:none">
+            <div class="panel-header">
+                <h3>Navigatie</h3>
+                <button class="close-btn" onclick="toggleNavigator()">&times;</button>
+            </div>
+            <div class="room-list" id="room-list"></div>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Chat -->
+        <div id="chat-panel">
+            <div id="chat-messages"></div>
+            <div id="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Typ een bericht..." maxlength="200" autocomplete="off">
+                <button id="chat-send">Verstuur</button>
+            </div>
+        </div>
+
+        <!-- Bottom Toolbar -->
+        <div id="bottom-bar">
+            <button class="toolbar-btn" id="nav-btn" onclick="toggleNavigator()">
+                <span class="btn-icon">🗺️</span>
+                <span>Kamers</span>
+            </button>
+            <button class="toolbar-btn" id="furniture-btn" onclick="toggleFurniturePanel()">
+                <span class="btn-icon">🪑</span>
+                <span>Meubels</span>
+            </button>
+            <button class="toolbar-btn" id="dance-btn" onclick="toggleDance()">
+                <span class="btn-icon">💃</span>
+                <span>Dans</span>
+            </button>
+            <button class="toolbar-btn" id="wave-btn" onclick="doWave()">
+                <span class="btn-icon">👋</span>
+                <span>Zwaai</span>
+            </button>
+        </div>
+
+        <!-- Furniture Panel -->
+        <div id="furniture-panel" style="display:none">
+            <div class="panel-header">
+                <h3>Meubels plaatsen</h3>
+                <button class="close-btn" onclick="toggleFurniturePanel()">&times;</button>
+            </div>
+            <div class="furniture-grid" id="furniture-grid"></div>
+            <p class="furniture-hint">Klik op een meubel en dan op een tegel om te plaatsen</p>
+        </div>
+    </div>
+
+    <script src="js/engine.js"></script>
+    <script src="js/avatar.js"></script>
+    <script src="js/furniture.js"></script>
+    <script src="js/room.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
