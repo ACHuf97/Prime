@@ -43,7 +43,7 @@
                 <span class="hotel-name">AFAS Hotel</span>
             </div>
             <div class="top-center">
-                <span id="room-name-display">Lobby</span>
+                <span id="room-name-display">Ontvangsthal</span>
             </div>
             <div class="top-right">
                 <span id="user-display"></span>
@@ -81,6 +81,14 @@
                 <span class="btn-icon">🪑</span>
                 <span>Meubels</span>
             </button>
+            <button class="toolbar-btn" id="edit-btn" onclick="toggleEditMode()">
+                <span class="btn-icon">✏️</span>
+                <span>Bewerk</span>
+            </button>
+            <button class="toolbar-btn" id="build-btn" onclick="toggleBuildPanel()">
+                <span class="btn-icon">🏗️</span>
+                <span>Bouw Kamer</span>
+            </button>
             <button class="toolbar-btn" id="dance-btn" onclick="toggleDance()">
                 <span class="btn-icon">💃</span>
                 <span>Dans</span>
@@ -99,6 +107,41 @@
             </div>
             <div class="furniture-grid" id="furniture-grid"></div>
             <p class="furniture-hint">Klik op een meubel en dan op een tegel om te plaatsen</p>
+        </div>
+
+        <!-- Edit Mode Indicator -->
+        <div id="edit-indicator" style="display:none">
+            <span>✏️ Bewerkingsmodus — Klik op meubel om te selecteren, sleep om te verplaatsen, druk <kbd>Delete</kbd> om te verwijderen</span>
+        </div>
+
+        <!-- Room Builder Panel -->
+        <div id="build-panel" style="display:none">
+            <div class="panel-header">
+                <h3>🏗️ Nieuwe Kamer Bouwen</h3>
+                <button class="close-btn" onclick="toggleBuildPanel()">&times;</button>
+            </div>
+            <div class="build-form">
+                <label>Naam:</label>
+                <input type="text" id="build-name" placeholder="Mijn Kamer" maxlength="24" autocomplete="off">
+                <label>Beschrijving:</label>
+                <input type="text" id="build-desc" placeholder="Een coole kamer" maxlength="60" autocomplete="off">
+                <label>Breedte (kolommen):</label>
+                <input type="range" id="build-cols" min="6" max="20" value="10">
+                <span id="build-cols-val">10</span>
+                <label>Hoogte (rijen):</label>
+                <input type="range" id="build-rows" min="6" max="20" value="10">
+                <span id="build-rows-val">10</span>
+                <label>Vloerkleur:</label>
+                <div class="floor-colors">
+                    <div class="floor-color-opt selected" data-floor="#d4c5a9" data-stroke="#c4b599" data-wall="#e8e0d0" style="background:#d4c5a9" title="Hout licht"></div>
+                    <div class="floor-color-opt" data-floor="#c0a882" data-stroke="#b09872" data-wall="#d8c8a8" style="background:#c0a882" title="Hout donker"></div>
+                    <div class="floor-color-opt" data-floor="#ccc5b8" data-stroke="#bcb5a8" data-wall="#e0d8c8" style="background:#ccc5b8" title="Tapijt"></div>
+                    <div class="floor-color-opt" data-floor="#8a9a7a" data-stroke="#7a8a6a" data-wall="#6a7a5a" style="background:#8a9a7a" title="Gras"></div>
+                    <div class="floor-color-opt" data-floor="#2a2a3a" data-stroke="#3a3a4a" data-wall="#1a1a2a" style="background:#2a2a3a" title="Donker"></div>
+                    <div class="floor-color-opt" data-floor="#3a3a4a" data-stroke="#4a4a5a" data-wall="#2a2a3a" style="background:#3a3a4a" title="Beton"></div>
+                </div>
+                <button id="build-create-btn" onclick="createCustomRoom()">Kamer Aanmaken</button>
+            </div>
         </div>
     </div>
 

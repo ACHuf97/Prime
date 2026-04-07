@@ -11,6 +11,16 @@ const Game = (() => {
     let movePath = [];
     let moveTimer = 0;
 
+    // Edit mode state
+    let editMode = false;
+    let editSelectedIndex = -1;
+    let isDragging = false;
+    let dragStartCol = -1;
+    let dragStartRow = -1;
+    let hoverCol = -1;
+    let hoverRow = -1;
+    let customRoomCounter = 0;
+
     // NPC names (AFAS-themed)
     const npcNames = ['Lisa', 'Daan', 'Sophie', 'Bas', 'Emma', 'Tim', 'Julia', 'Mark'];
     const npcColors = ['#0078D4', '#E74C3C', '#F39C12', '#9B59B6', '#1ABC9C', '#e67e22', '#2ecc71', '#e84393'];
@@ -22,6 +32,8 @@ const Game = (() => {
         setupCanvas();
         setupFurniturePanel();
         setupRoomNavigator();
+        setupBuildPanel();
+        setupKeyboard();
     }
 
     function setupLogin() {
@@ -73,7 +85,7 @@ const Game = (() => {
 
         // Load first room
         Room.loadRoom('lobby');
-        document.getElementById('room-name-display').textContent = 'Lobby';
+        document.getElementById('room-name-display').textContent = 'Ontvangsthal';
         
         // Spawn NPCs
         spawnNPCs();
@@ -120,15 +132,30 @@ const Game = (() => {
     function setupCanvas() {
         const canvas = Engine.getCanvas();
         
-        canvas.addEventListener('click', (e) => {
+        canvas.addEventListener('mousedown', (e) => {
             const rect = canvas.getBoundingClientRect();
             const mx = e.clientX - rect.left;
             const my = e.clientY - rect.top;
             const { col, row } = Engine.toGrid(mx, my);
 
+            if (editMode) {
+                // Check if clicking on furniture
+                const idx = Room.getFurnitureAt(col, row);
+                if (idx >= 0) {
+                    editSelectedIndex = idx;
+                    isDragging = true;
+                    dragStartCol = col;
+                    dragStartRow = row;
+                } else {
+                    editSelectedIndex = -1;
+                }
+                return;
+            }
+
             if (selectedFurniture) {
                 // Place furniture
-                if (Room.isWalkable(col, row)) {
+                const room = Room.getCurrentRoom();
+                if (room && col >= 0 && row >= 0 && col < room.cols && row < room.rows) {
                     Room.addFurniture(selectedFurniture, col, row);
                     Chat.systemMessage(`${Furniture.getCatalog().find(f => f.id === selectedFurniture)?.name || 'Meubel'} geplaatst!`);
                 }
@@ -142,6 +169,78 @@ const Game = (() => {
                     moveToNext();
                 }
             }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const { col, row } = Engine.toGrid(mx, my);
+            hoverCol = col;
+            hoverRow = row;
+
+            if (editMode && isDragging && editSelectedIndex >= 0) {
+                const room = Room.getCurrentRoom();
+                if (room && col >= 0 && row >= 0 && col < room.cols && row < room.rows) {
+                    Room.moveFurniture(editSelectedIndex, col, row);
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                if (editSelectedIndex >= 0) {
+                    Chat.systemMessage('Meubel verplaatst!');
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDragging = false;
+            hoverCol = -1;
+            hoverRow = -1;
+        });
+    }
+
+    function setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                if (editMode && editSelectedIndex >= 0) {
+                    const furni = Room.getFurniture();
+                    if (furni[editSelectedIndex]) {
+                        const name = Furniture.getCatalog().find(f => f.id === furni[editSelectedIndex].type)?.name || 'Meubel';
+                        Room.removeFurniture(editSelectedIndex);
+                        editSelectedIndex = -1;
+                        Chat.systemMessage(`${name} verwijderd!`);
+                    }
+                }
+            }
+            if (e.key === 'Escape') {
+                if (editMode) {
+                    editSelectedIndex = -1;
+                }
+                selectedFurniture = null;
+                document.querySelectorAll('.furniture-item').forEach(el => el.classList.remove('selected'));
+            }
+        });
+    }
+
+    function setupBuildPanel() {
+        const colsSlider = document.getElementById('build-cols');
+        const rowsSlider = document.getElementById('build-rows');
+        const colsVal = document.getElementById('build-cols-val');
+        const rowsVal = document.getElementById('build-rows-val');
+
+        colsSlider.addEventListener('input', () => { colsVal.textContent = colsSlider.value; });
+        rowsSlider.addEventListener('input', () => { rowsVal.textContent = rowsSlider.value; });
+
+        // Floor color selection
+        document.querySelectorAll('.floor-color-opt').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.floor-color-opt').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+            });
         });
     }
 
@@ -347,12 +446,18 @@ const Game = (() => {
         // Draw room
         Room.drawRoom();
 
+        // Draw hover highlight
+        const room = Room.getCurrentRoom();
+        if (room && hoverCol >= 0 && hoverRow >= 0 && hoverCol < room.cols && hoverRow < room.rows) {
+            Engine.drawTile(hoverCol, hoverRow, 'rgba(0,166,81,0.15)', 'rgba(0,166,81,0.4)', true);
+        }
+
         // Collect all drawable entities for depth sorting
         const entities = [];
 
         // Add furniture
-        Room.getFurniture().forEach(f => {
-            entities.push({ type: 'furniture', data: f, col: f.col, row: f.row });
+        Room.getFurniture().forEach((f, idx) => {
+            entities.push({ type: 'furniture', data: f, col: f.col, row: f.row, furniIndex: idx });
         });
 
         // Add NPCs
@@ -387,6 +492,20 @@ const Game = (() => {
             switch (entity.type) {
                 case 'furniture':
                     Furniture.draw(ctx, entity.data, screen.x, screen.y);
+                    // Draw selection indicator in edit mode
+                    if (editMode && entity.furniIndex === editSelectedIndex) {
+                        ctx.strokeStyle = '#00ff88';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(screen.x, screen.y);
+                        ctx.lineTo(screen.x + Engine.TILE_W / 2, screen.y + Engine.TILE_H / 2);
+                        ctx.lineTo(screen.x, screen.y + Engine.TILE_H);
+                        ctx.lineTo(screen.x - Engine.TILE_W / 2, screen.y + Engine.TILE_H / 2);
+                        ctx.closePath();
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
                     break;
                 case 'npc':
                     Avatar.draw(ctx, screen.x, screen.y, entity.data.color, entity.data.name,
@@ -401,13 +520,6 @@ const Game = (() => {
 
         // Draw chat bubbles on top
         Chat.drawBubbles(ctx);
-
-        // Draw hover tile highlight
-        drawHoverTile();
-    }
-
-    function drawHoverTile() {
-        // Handled via mousemove if needed later
     }
 
     function getPlayer() { return player; }
@@ -426,6 +538,80 @@ const Game = (() => {
             selectedFurniture = null;
             document.querySelectorAll('.furniture-item').forEach(e => e.classList.remove('selected'));
         }
+    };
+
+    window.toggleEditMode = () => {
+        editMode = !editMode;
+        editSelectedIndex = -1;
+        isDragging = false;
+        const btn = document.getElementById('edit-btn');
+        const indicator = document.getElementById('edit-indicator');
+        btn.classList.toggle('active', editMode);
+        indicator.style.display = editMode ? 'flex' : 'none';
+        if (editMode) {
+            Chat.systemMessage('Bewerkingsmodus AAN — Klik op meubel om te selecteren, sleep om te verplaatsen, Delete om te verwijderen.');
+            // Disable furniture placement
+            selectedFurniture = null;
+            document.querySelectorAll('.furniture-item').forEach(e => e.classList.remove('selected'));
+        } else {
+            Chat.systemMessage('Bewerkingsmodus UIT.');
+        }
+    };
+
+    window.toggleBuildPanel = () => {
+        const panel = document.getElementById('build-panel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    };
+
+    window.createCustomRoom = () => {
+        const nameInput = document.getElementById('build-name');
+        const descInput = document.getElementById('build-desc');
+        const colsSlider = document.getElementById('build-cols');
+        const rowsSlider = document.getElementById('build-rows');
+
+        const name = nameInput.value.trim() || `Kamer ${++customRoomCounter}`;
+        const desc = descInput.value.trim() || 'Een zelfgebouwde kamer';
+        const cols = parseInt(colsSlider.value);
+        const rows = parseInt(rowsSlider.value);
+
+        // Get selected floor color
+        const selectedColorOpt = document.querySelector('.floor-color-opt.selected');
+        const floorColor = selectedColorOpt?.dataset.floor || '#1a3a4a';
+        const strokeColor = selectedColorOpt?.dataset.stroke || '#2a5a6a';
+        const wallColor = selectedColorOpt?.dataset.wall || '#0d2a3a';
+
+        const id = 'custom_' + Date.now();
+        const roomDef = {
+            id, name, desc, cols, rows,
+            floorColor, strokeColor, wallColor,
+            furniture: []
+        };
+
+        Room.addCustomRoom(roomDef);
+
+        // Add to room navigator
+        const list = document.getElementById('room-list');
+        const el = document.createElement('div');
+        el.classList.add('room-item');
+        el.innerHTML = `<h4>${name}</h4><p>${desc}</p>`;
+        el.addEventListener('click', () => {
+            changeRoom(id);
+            document.querySelectorAll('.room-item').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+        });
+        list.appendChild(el);
+
+        // Switch to the new room
+        changeRoom(id);
+        document.querySelectorAll('.room-item').forEach(e => e.classList.remove('active'));
+        el.classList.add('active');
+
+        // Close panel & reset form
+        document.getElementById('build-panel').style.display = 'none';
+        nameInput.value = '';
+        descInput.value = '';
+
+        Chat.systemMessage(`Kamer "${name}" aangemaakt! Gebruik Meubels om in te richten.`);
     };
 
     window.toggleDance = () => {
