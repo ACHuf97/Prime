@@ -102,6 +102,27 @@ const Game = (() => {
         const room = Room.getCurrentRoom();
         if (!room) return;
 
+        // Spawn special NPCs if defined
+        if (room.specialNPCs) {
+            room.specialNPCs.forEach(snpc => {
+                npcList.push({
+                    name: snpc.name,
+                    color: snpc.color,
+                    col: snpc.col,
+                    row: snpc.row,
+                    direction: 'front',
+                    isDancing: false,
+                    isSpecial: true,
+                    specialType: snpc.atPiano ? 'janvayne' : 'special',
+                    moveTimer: 99999,
+                    targetCol: snpc.col,
+                    targetRow: snpc.row,
+                    moving: false,
+                    moveProgress: 0
+                });
+            });
+        }
+
         const count = 2 + Math.floor(Math.random() * 3);
         for (let i = 0; i < count; i++) {
             let col, row, attempts = 0;
@@ -335,6 +356,8 @@ const Game = (() => {
 
     function updateNPCs() {
         npcList.forEach(npc => {
+            if (npc.isSpecial) return; // Special NPCs don't move
+
             npc.moveTimer--;
 
             if (npc.moving) {
@@ -508,8 +531,12 @@ const Game = (() => {
                     }
                     break;
                 case 'npc':
-                    Avatar.draw(ctx, screen.x, screen.y, entity.data.color, entity.data.name,
-                        entity.data.direction, entity.data.isDancing, false, animFrame);
+                    if (entity.data.isSpecial && entity.data.specialType === 'janvayne') {
+                        Avatar.drawJanVayne(ctx, screen.x, screen.y, animFrame);
+                    } else {
+                        Avatar.draw(ctx, screen.x, screen.y, entity.data.color, entity.data.name,
+                            entity.data.direction, entity.data.isDancing, false, animFrame);
+                    }
                     break;
                 case 'player':
                     Avatar.draw(ctx, screen.x, screen.y, player.color, player.name,

@@ -170,6 +170,10 @@ const Room = (() => {
                 { type: 'dining', col: 7, row: 7 },
                 { type: 'chair', col: 6, row: 7 },
                 { type: 'chair', col: 8, row: 7 },
+                // Piano area with Jan Vayne
+                { type: 'grandpiano', col: 12, row: 9 },
+                { type: 'lamp', col: 14, row: 8 },
+                { type: 'spotlight', col: 11, row: 8 },
                 // Bar area
                 { type: 'snackbar', col: 13, row: 1 },
                 { type: 'barstool', col: 12, row: 2 },
@@ -180,10 +184,14 @@ const Room = (() => {
                 { type: 'plant', col: 14, row: 12 },
                 { type: 'plant', col: 0, row: 12 },
                 // Lounge
-                { type: 'couch', col: 11, row: 10 },
-                { type: 'couch', col: 13, row: 10 },
-                { type: 'table', col: 12, row: 11 },
-                { type: 'lamp', col: 14, row: 9 },
+                { type: 'couch', col: 3, row: 10 },
+                { type: 'couch', col: 5, row: 10 },
+                { type: 'table', col: 4, row: 11 },
+                { type: 'lamp', col: 1, row: 10 },
+            ],
+            // Special NPC for this room
+            specialNPCs: [
+                { name: 'Jan Vayne', color: '#6a5a4a', col: 13, row: 9, longHair: true, sweater: true, atPiano: true }
             ]
         },
         {
@@ -307,8 +315,8 @@ const Room = (() => {
             id: 'bioscoop',
             name: 'Bioscoop / Theater',
             desc: 'De AFAS theater voor presentaties en films',
-            cols: 12,
-            rows: 14,
+            cols: 16,
+            rows: 16,
             floorColor: '#2a1a1a',
             strokeColor: '#3a2a2a',
             wallColor: '#1a0d0d',
@@ -316,41 +324,53 @@ const Room = (() => {
             glassWalls: false,
             skyline: false,
             lights: [
-                { col: 5, row: 2, radius: 100, color: 'rgba(255,215,0,0.04)' },
+                { col: 7, row: 2, radius: 140, color: 'rgba(50,120,200,0.05)' },
+                { col: 7, row: 8, radius: 80, color: 'rgba(255,215,0,0.03)' },
             ],
             furniture: [
-                // Screen
-                { type: 'bigscreen', col: 5, row: 1 },
+                // IMAX Screen (center of back wall)
+                { type: 'imaxscreen', col: 7, row: 1 },
+                // Spotlights framing the screen
                 { type: 'spotlight', col: 2, row: 0 },
-                { type: 'spotlight', col: 8, row: 0 },
-                // Row 1 seats
-                { type: 'theaterseat', col: 3, row: 4 },
-                { type: 'theaterseat', col: 4, row: 4 },
-                { type: 'theaterseat', col: 5, row: 4 },
-                { type: 'theaterseat', col: 6, row: 4 },
-                { type: 'theaterseat', col: 7, row: 4 },
+                { type: 'spotlight', col: 5, row: 0 },
+                { type: 'spotlight', col: 9, row: 0 },
+                { type: 'spotlight', col: 12, row: 0 },
+                // Row 1 seats (front)
+                { type: 'theaterseat', col: 4, row: 5 },
+                { type: 'theaterseat', col: 5, row: 5 },
+                { type: 'theaterseat', col: 6, row: 5 },
+                { type: 'theaterseat', col: 7, row: 5 },
+                { type: 'theaterseat', col: 8, row: 5 },
+                { type: 'theaterseat', col: 9, row: 5 },
+                { type: 'theaterseat', col: 10, row: 5 },
                 // Row 2 seats
-                { type: 'theaterseat', col: 2, row: 6 },
-                { type: 'theaterseat', col: 3, row: 6 },
-                { type: 'theaterseat', col: 4, row: 6 },
-                { type: 'theaterseat', col: 5, row: 6 },
-                { type: 'theaterseat', col: 6, row: 6 },
-                { type: 'theaterseat', col: 7, row: 6 },
-                { type: 'theaterseat', col: 8, row: 6 },
+                { type: 'theaterseat', col: 3, row: 7 },
+                { type: 'theaterseat', col: 4, row: 7 },
+                { type: 'theaterseat', col: 5, row: 7 },
+                { type: 'theaterseat', col: 6, row: 7 },
+                { type: 'theaterseat', col: 7, row: 7 },
+                { type: 'theaterseat', col: 8, row: 7 },
+                { type: 'theaterseat', col: 9, row: 7 },
+                { type: 'theaterseat', col: 10, row: 7 },
+                { type: 'theaterseat', col: 11, row: 7 },
                 // Row 3 seats
-                { type: 'theaterseat', col: 2, row: 8 },
-                { type: 'theaterseat', col: 3, row: 8 },
-                { type: 'theaterseat', col: 4, row: 8 },
-                { type: 'theaterseat', col: 5, row: 8 },
-                { type: 'theaterseat', col: 6, row: 8 },
-                { type: 'theaterseat', col: 7, row: 8 },
-                { type: 'theaterseat', col: 8, row: 8 },
-                // Row 4 (back, couch-style)
-                { type: 'couch', col: 3, row: 10 },
-                { type: 'couch', col: 5, row: 10 },
-                { type: 'couch', col: 7, row: 10 },
-                // Snacks
-                { type: 'snackbar', col: 10, row: 12 },
+                { type: 'theaterseat', col: 3, row: 9 },
+                { type: 'theaterseat', col: 4, row: 9 },
+                { type: 'theaterseat', col: 5, row: 9 },
+                { type: 'theaterseat', col: 6, row: 9 },
+                { type: 'theaterseat', col: 7, row: 9 },
+                { type: 'theaterseat', col: 8, row: 9 },
+                { type: 'theaterseat', col: 9, row: 9 },
+                { type: 'theaterseat', col: 10, row: 9 },
+                { type: 'theaterseat', col: 11, row: 9 },
+                // Row 4 (back, premium couches)
+                { type: 'couch', col: 4, row: 11 },
+                { type: 'couch', col: 6, row: 11 },
+                { type: 'couch', col: 8, row: 11 },
+                { type: 'couch', col: 10, row: 11 },
+                // Snack corner
+                { type: 'snackbar', col: 14, row: 14 },
+                { type: 'barstool', col: 13, row: 14 },
             ]
         },
         {
@@ -395,6 +415,92 @@ const Room = (() => {
                 { type: 'lamp', col: 1, row: 4 },
                 { type: 'lamp', col: 10, row: 4 },
                 { type: 'afaslogo', col: 8, row: 1 },
+            ]
+        },
+        {
+            id: 'tuin',
+            name: 'AFAS Tuin',
+            desc: 'De beeldentuin met kunst, water en natuur',
+            cols: 20,
+            rows: 18,
+            floorColor: '#6a8a5a',
+            strokeColor: '#5a7a4a',
+            wallColor: '#4a6a3a',
+            floorPattern: 'grass',
+            glassWalls: false,
+            skyline: true,
+            lights: [
+                { col: 10, row: 5, radius: 90, color: 'rgba(255,240,180,0.04)' },
+                { col: 5, row: 10, radius: 70, color: 'rgba(0,166,81,0.04)' },
+                { col: 14, row: 12, radius: 70, color: 'rgba(100,150,255,0.03)' },
+            ],
+            furniture: [
+                // ---- Central fountain ----
+                { type: 'fountain', col: 9, row: 8 },
+                // Garden paths leading to fountain
+                { type: 'gardenpath', col: 9, row: 5 },
+                { type: 'gardenpath', col: 9, row: 6 },
+                { type: 'gardenpath', col: 9, row: 7 },
+                { type: 'gardenpath', col: 9, row: 9 },
+                { type: 'gardenpath', col: 9, row: 10 },
+                { type: 'gardenpath', col: 9, row: 11 },
+                { type: 'gardenpath', col: 6, row: 8 },
+                { type: 'gardenpath', col: 7, row: 8 },
+                { type: 'gardenpath', col: 8, row: 8 },
+                { type: 'gardenpath', col: 10, row: 8 },
+                { type: 'gardenpath', col: 11, row: 8 },
+                { type: 'gardenpath', col: 12, row: 8 },
+                // ---- Sculptures ----
+                { type: 'sculpture', col: 4, row: 4 },
+                { type: 'sculpture', col: 14, row: 4 },
+                { type: 'sculpture', col: 4, row: 13 },
+                { type: 'sculpture', col: 14, row: 13 },
+                // ---- AFAS Art pieces ----
+                { type: 'afasart', col: 2, row: 1 },
+                { type: 'afasart', col: 17, row: 1 },
+                // ---- Light installations ----
+                { type: 'lightart', col: 7, row: 3 },
+                { type: 'lightart', col: 12, row: 3 },
+                { type: 'lightart', col: 7, row: 13 },
+                { type: 'lightart', col: 12, row: 13 },
+                // ---- Pond ----
+                { type: 'pond', col: 3, row: 9 },
+                { type: 'pond', col: 16, row: 6 },
+                // ---- Hedges (borders) ----
+                { type: 'hedge', col: 0, row: 2 },
+                { type: 'hedge', col: 0, row: 4 },
+                { type: 'hedge', col: 0, row: 6 },
+                { type: 'hedge', col: 0, row: 8 },
+                { type: 'hedge', col: 0, row: 10 },
+                { type: 'hedge', col: 0, row: 12 },
+                { type: 'hedge', col: 0, row: 14 },
+                { type: 'hedge', col: 18, row: 2 },
+                { type: 'hedge', col: 18, row: 4 },
+                { type: 'hedge', col: 18, row: 6 },
+                { type: 'hedge', col: 18, row: 8 },
+                { type: 'hedge', col: 18, row: 10 },
+                { type: 'hedge', col: 18, row: 12 },
+                { type: 'hedge', col: 18, row: 14 },
+                // ---- Trees & plants ----
+                { type: 'bigtree', col: 0, row: 0 },
+                { type: 'bigtree', col: 18, row: 0 },
+                { type: 'bigtree', col: 0, row: 16 },
+                { type: 'bigtree', col: 18, row: 16 },
+                { type: 'bigtree', col: 9, row: 0 },
+                { type: 'bigtree', col: 9, row: 16 },
+                { type: 'plant', col: 6, row: 1 },
+                { type: 'plant', col: 12, row: 1 },
+                { type: 'plant', col: 2, row: 7 },
+                { type: 'plant', col: 16, row: 10 },
+                { type: 'plant', col: 6, row: 15 },
+                { type: 'plant', col: 12, row: 15 },
+                // ---- Seating ----
+                { type: 'loungechair', col: 5, row: 6 },
+                { type: 'loungechair', col: 13, row: 6 },
+                { type: 'loungechair', col: 5, row: 11 },
+                { type: 'loungechair', col: 13, row: 11 },
+                { type: 'beanbag', col: 16, row: 14 },
+                { type: 'beanbag', col: 17, row: 15 },
             ]
         }
     ];

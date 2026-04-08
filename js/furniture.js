@@ -31,7 +31,18 @@ const Furniture = (() => {
         // Theater
         { id: 'theaterseat', name: 'Theaterstoel', icon: '💺', cat: 'theater' },
         { id: 'bigscreen', name: 'Groot scherm', icon: '📺', cat: 'theater' },
+        { id: 'imaxscreen', name: 'IMAX Scherm', icon: '🎬', cat: 'theater' },
         { id: 'spotlight', name: 'Spotlight', icon: '🔦', cat: 'theater' },
+        // Muziek
+        { id: 'grandpiano', name: 'Vleugelpiano', icon: '🎹', cat: 'muziek' },
+        // Tuin & kunst
+        { id: 'fountain', name: 'Fontein', icon: '⛲', cat: 'tuin' },
+        { id: 'sculpture', name: 'Sculptuur', icon: '🗿', cat: 'tuin' },
+        { id: 'lightart', name: 'Lichtinstallatie', icon: '✨', cat: 'tuin' },
+        { id: 'hedge', name: 'Haag', icon: '🌳', cat: 'tuin' },
+        { id: 'pond', name: 'Vijver', icon: '💧', cat: 'tuin' },
+        { id: 'gardenpath', name: 'Tuinpad', icon: '🪨', cat: 'tuin' },
+        { id: 'afasart', name: 'AFAS Kunstwerk', icon: '🎨', cat: 'tuin' },
     ];
 
     function getCatalog() { return catalog; }
@@ -547,6 +558,316 @@ const Furniture = (() => {
             ctx.lineTo(x + 16, y + 4);
             ctx.lineTo(x + 4, y - 18);
             ctx.closePath();
+            ctx.fill();
+        },
+
+        grandpiano(ctx, x, y) {
+            // Grand piano body (top view, isometric)
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath();
+            ctx.moveTo(x - 20, y - 8);
+            ctx.quadraticCurveTo(x - 24, y - 20, x - 10, y - 28);
+            ctx.quadraticCurveTo(x + 5, y - 34, x + 18, y - 22);
+            ctx.quadraticCurveTo(x + 24, y - 14, x + 20, y - 4);
+            ctx.lineTo(x - 20, y - 8);
+            ctx.closePath();
+            ctx.fill();
+            // Piano lid highlight
+            ctx.fillStyle = '#2a2a2a';
+            ctx.beginPath();
+            ctx.moveTo(x - 16, y - 10);
+            ctx.quadraticCurveTo(x - 18, y - 18, x - 8, y - 24);
+            ctx.quadraticCurveTo(x + 2, y - 28, x + 14, y - 20);
+            ctx.lineTo(x + 6, y - 10);
+            ctx.closePath();
+            ctx.fill();
+            // Lid prop (open lid)
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y - 16);
+            ctx.lineTo(x + 4, y - 38);
+            ctx.stroke();
+            // Lid panel
+            ctx.fillStyle = '#222';
+            ctx.beginPath();
+            ctx.moveTo(x + 4, y - 38);
+            ctx.lineTo(x + 18, y - 30);
+            ctx.lineTo(x + 14, y - 20);
+            ctx.closePath();
+            ctx.fill();
+            // Keys (white strip)
+            ctx.fillStyle = '#f5f0e8';
+            ctx.fillRect(x - 18, y - 9, 30, 4);
+            // Black keys
+            ctx.fillStyle = '#111';
+            for (let k = 0; k < 8; k++) {
+                ctx.fillRect(x - 16 + k * 3.6, y - 9, 2, 2.5);
+            }
+            // Legs
+            ctx.fillStyle = '#111';
+            ctx.fillRect(x - 18, y - 4, 2, 6);
+            ctx.fillRect(x + 16, y - 4, 2, 6);
+            ctx.fillRect(x - 2, y - 4, 2, 6);
+            // Pedals
+            ctx.fillStyle = '#c8a84a';
+            ctx.fillRect(x - 3, y + 1, 1.5, 2);
+            ctx.fillRect(x, y + 1, 1.5, 2);
+            ctx.fillRect(x + 3, y + 1, 1.5, 2);
+        },
+
+        imaxscreen(ctx, x, y) {
+            // Massive IMAX-style screen spanning wide
+            const sw = 80; // screen width
+            const sh = 46; // screen height
+            // Frame
+            ctx.fillStyle = '#111';
+            ctx.fillRect(x - sw/2 - 3, y - sh - 6, sw + 6, sh + 8);
+            // Screen
+            ctx.fillStyle = '#0a0a2a';
+            ctx.fillRect(x - sw/2, y - sh - 3, sw, sh);
+            // Movie content glow
+            const grad = ctx.createLinearGradient(x - sw/2, y - sh, x + sw/2, y - 3);
+            grad.addColorStop(0, 'rgba(0,80,160,0.4)');
+            grad.addColorStop(0.5, 'rgba(0,120,200,0.3)');
+            grad.addColorStop(1, 'rgba(0,60,120,0.4)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(x - sw/2, y - sh - 3, sw, sh);
+            // "Film" content
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(x - 20, y - sh + 10, 40, 20);
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('AFAS LIVE', x, y - sh + 24);
+            // Screen glow on floor
+            ctx.fillStyle = 'rgba(50,120,200,0.04)';
+            ctx.beginPath();
+            ctx.moveTo(x - sw/2, y - 3);
+            ctx.lineTo(x - sw/2 - 20, y + 30);
+            ctx.lineTo(x + sw/2 + 20, y + 30);
+            ctx.lineTo(x + sw/2, y - 3);
+            ctx.closePath();
+            ctx.fill();
+        },
+
+        fountain(ctx, x, y) {
+            // Base pool
+            ctx.fillStyle = 'rgba(80,160,220,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(x, y - 2, 20, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Pool rim
+            ctx.strokeStyle = '#aaa';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(x, y - 2, 20, 10, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            // Center pillar
+            ctx.fillStyle = '#ccc';
+            ctx.fillRect(x - 3, y - 24, 6, 22);
+            // Top basin
+            ctx.fillStyle = '#bbb';
+            ctx.beginPath();
+            ctx.ellipse(x, y - 24, 8, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Water streams (animated)
+            const frame = Engine.getFrame();
+            ctx.strokeStyle = 'rgba(120,190,255,0.5)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 6; i++) {
+                const angle = (i / 6) * Math.PI * 2 + frame * 0.02;
+                const wx = Math.cos(angle) * 10;
+                const wy = Math.sin(angle) * 5;
+                ctx.beginPath();
+                ctx.moveTo(x, y - 24);
+                ctx.quadraticCurveTo(x + wx, y - 30 + Math.sin(frame * 0.05 + i) * 2, x + wx * 1.4, y - 8 + wy);
+                ctx.stroke();
+            }
+            // Water droplets
+            ctx.fillStyle = 'rgba(150,210,255,0.4)';
+            for (let i = 0; i < 4; i++) {
+                const dx = Math.sin(frame * 0.03 + i * 1.5) * 14;
+                const dy = Math.cos(frame * 0.04 + i * 2) * 6;
+                ctx.beginPath();
+                ctx.arc(x + dx, y - 6 + dy, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        },
+
+        sculpture(ctx, x, y) {
+            // Abstract modern sculpture
+            // Base/pedestal
+            ctx.fillStyle = '#999';
+            ctx.fillRect(x - 10, y - 6, 20, 8);
+            ctx.fillStyle = '#aaa';
+            ctx.beginPath();
+            ctx.moveTo(x - 10, y - 6);
+            ctx.lineTo(x + 10, y - 6);
+            ctx.lineTo(x + 8, y - 10);
+            ctx.lineTo(x - 8, y - 10);
+            ctx.closePath();
+            ctx.fill();
+            // Abstract shape - twisted metal
+            ctx.strokeStyle = '#d4a040';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x - 4, y - 10);
+            ctx.bezierCurveTo(x - 12, y - 28, x + 14, y - 32, x + 2, y - 44);
+            ctx.stroke();
+            ctx.strokeStyle = '#c08030';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 4, y - 10);
+            ctx.bezierCurveTo(x + 12, y - 24, x - 10, y - 36, x - 2, y - 48);
+            ctx.stroke();
+            // Top sphere
+            ctx.fillStyle = '#d4a040';
+            ctx.beginPath();
+            ctx.arc(x, y - 46, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+            ctx.beginPath();
+            ctx.arc(x - 1, y - 48, 2, 0, Math.PI * 2);
+            ctx.fill();
+        },
+
+        lightart(ctx, x, y) {
+            // Light art installation
+            const frame = Engine.getFrame();
+            // Base pole
+            ctx.fillStyle = '#444';
+            ctx.fillRect(x - 2, y - 30, 4, 32);
+            ctx.fillRect(x - 8, y, 16, 3);
+            // Light rings
+            const colors = ['rgba(0,166,81,0.3)', 'rgba(0,120,212,0.3)', 'rgba(231,76,60,0.25)', 'rgba(243,156,18,0.25)'];
+            for (let i = 0; i < 4; i++) {
+                const ry = y - 14 - i * 7;
+                const pulse = Math.sin(frame * 0.04 + i * 0.8) * 0.3 + 0.7;
+                ctx.strokeStyle = colors[i];
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = pulse;
+                ctx.beginPath();
+                ctx.ellipse(x, ry, 12 - i * 1.5, 6 - i * 0.8, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+            // Glow
+            ctx.fillStyle = 'rgba(100,200,150,0.04)';
+            ctx.beginPath();
+            ctx.arc(x, y - 20, 25, 0, Math.PI * 2);
+            ctx.fill();
+        },
+
+        hedge(ctx, x, y) {
+            // Trimmed hedge
+            ctx.fillStyle = '#2a6a2a';
+            ctx.beginPath();
+            ctx.roundRect(x - 14, y - 16, 28, 16, 4);
+            ctx.fill();
+            ctx.fillStyle = '#3a8a3a';
+            ctx.beginPath();
+            ctx.roundRect(x - 12, y - 18, 24, 10, 4);
+            ctx.fill();
+            // Leaf texture
+            ctx.fillStyle = 'rgba(60,140,60,0.5)';
+            for (let i = 0; i < 6; i++) {
+                ctx.beginPath();
+                ctx.arc(x - 8 + i * 4, y - 12 + (i % 2) * 3, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        },
+
+        pond(ctx, x, y) {
+            // Small decorative pond
+            ctx.fillStyle = 'rgba(60,140,200,0.3)';
+            ctx.beginPath();
+            ctx.ellipse(x, y - 2, 18, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Water rim with stones
+            ctx.strokeStyle = '#888';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(x, y - 2, 18, 9, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            // Ripples (animated)
+            const frame = Engine.getFrame();
+            ctx.strokeStyle = 'rgba(150,210,255,0.2)';
+            ctx.lineWidth = 0.5;
+            const r1 = 4 + Math.sin(frame * 0.03) * 2;
+            ctx.beginPath();
+            ctx.ellipse(x - 4, y - 3, r1, r1 * 0.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            const r2 = 3 + Math.cos(frame * 0.04) * 2;
+            ctx.beginPath();
+            ctx.ellipse(x + 5, y - 1, r2, r2 * 0.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            // Lily pad
+            ctx.fillStyle = 'rgba(50,160,50,0.4)';
+            ctx.beginPath();
+            ctx.ellipse(x + 6, y - 4, 4, 2, 0.3, 0, Math.PI * 1.8);
+            ctx.fill();
+        },
+
+        gardenpath(ctx, x, y) {
+            // Stepping stones
+            ctx.fillStyle = '#b0a890';
+            ctx.beginPath();
+            ctx.ellipse(x - 6, y - 2, 6, 3, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x + 5, y + 2, 5, 2.5, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x - 2, y + 6, 5, 3, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            // Subtle stone texture
+            ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.ellipse(x - 6, y - 2, 6, 3, 0.2, 0, Math.PI * 2);
+            ctx.stroke();
+        },
+
+        afasart(ctx, x, y) {
+            // AFAS branded art piece - illuminated sign/text on pedestal
+            // Pedestal
+            ctx.fillStyle = '#888';
+            ctx.fillRect(x - 12, y - 4, 24, 6);
+            ctx.fillStyle = '#999';
+            ctx.beginPath();
+            ctx.moveTo(x - 12, y - 4);
+            ctx.lineTo(x + 12, y - 4);
+            ctx.lineTo(x + 10, y - 8);
+            ctx.lineTo(x - 10, y - 8);
+            ctx.closePath();
+            ctx.fill();
+            // Art panel
+            ctx.fillStyle = '#1a1a2a';
+            ctx.beginPath();
+            ctx.roundRect(x - 16, y - 42, 32, 34, 3);
+            ctx.fill();
+            // AFAS green gradient
+            const frame = Engine.getFrame();
+            const pulse = Math.sin(frame * 0.02) * 0.15 + 0.85;
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = '#00A651';
+            ctx.beginPath();
+            ctx.roundRect(x - 14, y - 40, 28, 30, 2);
+            ctx.fill();
+            // "A" letter with glow
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('A', x, y - 18);
+            // Subtitle
+            ctx.font = '600 6px Inter, sans-serif';
+            ctx.fillText('SOFTWARE', x, y - 12);
+            ctx.globalAlpha = 1;
+            // Glow effect
+            ctx.fillStyle = 'rgba(0,166,81,0.06)';
+            ctx.beginPath();
+            ctx.arc(x, y - 25, 30, 0, Math.PI * 2);
             ctx.fill();
         }
     };
