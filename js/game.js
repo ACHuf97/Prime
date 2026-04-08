@@ -21,6 +21,41 @@ const Game = (() => {
     let hoverRow = -1;
     let customRoomCounter = 0;
 
+    // Credits system
+    let transactions = [];
+    let dailyBonusClaimed = false;
+
+    // Clothing system
+    const clothingCatalog = [
+        { id: 'tophat', name: 'Hoge Hoed', icon: '🎩', type: 'hat', price: 150 },
+        { id: 'cap', name: 'Pet', icon: '🧢', type: 'hat', price: 75 },
+        { id: 'crown', name: 'Kroon', icon: '👑', type: 'hat', price: 250 },
+        { id: 'glasses', name: 'Zonnebril', icon: '🕶️', type: 'glasses', price: 60 },
+        { id: 'roundglasses', name: 'Ronde Bril', icon: '👓', type: 'glasses', price: 45 },
+        { id: 'shirt_red', name: 'Rood Shirt', icon: '👕', type: 'shirt', color: '#e74c3c', price: 80 },
+        { id: 'shirt_gold', name: 'Goud Shirt', icon: '👕', type: 'shirt', color: '#f1c40f', price: 120 },
+        { id: 'shirt_black', name: 'Zwart Shirt', icon: '👕', type: 'shirt', color: '#2c3e50', price: 80 },
+        { id: 'scarf', name: 'Sjaal', icon: '🧣', type: 'scarf', price: 55 },
+    ];
+
+    // Quiz system
+    const quizQuestions = [
+        { q: 'In welk jaar is AFAS Software opgericht?', answers: ['1988', '1996', '2001', '1975'], correct: 0 },
+        { q: 'Waar staat het AFAS Experience Center?', answers: ['Amsterdam', 'Leusden', 'Utrecht', 'Rotterdam'], correct: 1 },
+        { q: 'Wat is de naam van de AFAS-oprichter?', answers: ['Ton Wolters', 'Peter de Jong', 'Jan Smit', 'Bert Habets'], correct: 0 },
+        { q: 'Welk product is AFAS het meest bekend om?', answers: ['CRM Software', 'ERP Software', 'Games', 'Sociale Media'], correct: 1 },
+        { q: 'Hoeveel medewerkers heeft AFAS ongeveer?', answers: ['100', '250', '500+', '50'], correct: 2 },
+        { q: 'Wat is het AFAS Circus?', answers: ['Een echt circus', 'Een evenement', 'Een software product', 'Een gebouw'], correct: 1 },
+        { q: 'In welke stad staat het AFAS Stadion?', answers: ['Amsterdam', 'Alkmaar', 'Den Haag', 'Eindhoven'], correct: 1 },
+        { q: 'Wat is AFAS Profit?', answers: ['Een bank', 'ERP-software', 'Een winkel', 'Een game'], correct: 1 },
+        { q: 'Wat is het motto van AFAS?', answers: ['Software that works', 'Samen slimmer', 'Morgen beter dan vandaag', 'Think different'], correct: 2 },
+        { q: 'Welke kleur heeft het AFAS logo?', answers: ['Blauw', 'Rood', 'Groen', 'Geel'], correct: 2 },
+    ];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizActive = false;
+    let quizUsedIndices = [];
+
     // NPC names (AFAS-themed)
     const npcNames = ['Lisa', 'Daan', 'Sophie', 'Bas', 'Emma', 'Tim', 'Julia', 'Mark'];
     const npcColors = ['#0078D4', '#E74C3C', '#F39C12', '#9B59B6', '#1ABC9C', '#e67e22', '#2ecc71', '#e84393'];
@@ -76,12 +111,32 @@ const Game = (() => {
             targetCol: 5,
             targetRow: 5,
             moving: false,
-            moveProgress: 0
+            moveProgress: 0,
+            credits: 500,
+            ownedClothing: [],
+            wearing: {},
+            shirtColor: null
         };
 
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('game-screen').style.display = 'flex';
         document.getElementById('user-display').textContent = name;
+
+        // Initialize credits UI
+        updateCreditsUI();
+        setupWalletPanel();
+        setupClothingPanel();
+        setupQuiz();
+
+        // Welcome bonus
+        transactions = [];
+        logTransaction('Welkomstbonus', 500);
+
+        // Daily login bonus
+        addCredits(100, 'Dagelijkse login bonus');
+        dailyBonusClaimed = true;
+        const bonusBtn = document.getElementById('daily-bonus-btn');
+        if (bonusBtn) { bonusBtn.disabled = true; bonusBtn.textContent = '✅ Bonus al geclaimd vandaag'; }
 
         // Load first room
         Room.loadRoom('lobby');
@@ -91,6 +146,7 @@ const Game = (() => {
         spawnNPCs();
 
         Chat.systemMessage(`Welkom in AFAS Hotel, ${name}!`);
+        Chat.systemMessage('Je hebt 600 AFAS Credits ontvangen! 🪙');
         Chat.systemMessage('Klik op een tegel om te lopen. Gebruik de knoppen onderaan voor acties.');
 
         Engine.resize();
@@ -174,11 +230,17 @@ const Game = (() => {
             }
 
             if (selectedFurniture) {
-                // Place furniture
+                // Place furniture (costs credits)
                 const room = Room.getCurrentRoom();
                 if (room && col >= 0 && row >= 0 && col < room.cols && row < room.rows) {
+                    const item = Furniture.getCatalog().find(f => f.id === selectedFurniture);
+                    const price = item?.price || 50;
+                    if (!spendCredits(price, `Meubel: ${item?.name || selectedFurniture}`)) {
+                        Chat.systemMessage(`Niet genoeg credits! ${item?.name} kost ${price} credits.`);
+                        return;
+                    }
                     Room.addFurniture(selectedFurniture, col, row);
-                    Chat.systemMessage(`${Furniture.getCatalog().find(f => f.id === selectedFurniture)?.name || 'Meubel'} geplaatst!`);
+                    Chat.systemMessage(`${item?.name || 'Meubel'} geplaatst! (-${price} credits)`);
                 }
                 return;
             }
@@ -252,9 +314,17 @@ const Game = (() => {
         const rowsSlider = document.getElementById('build-rows');
         const colsVal = document.getElementById('build-cols-val');
         const rowsVal = document.getElementById('build-rows-val');
+        const costDisplay = document.getElementById('build-cost-display');
 
-        colsSlider.addEventListener('input', () => { colsVal.textContent = colsSlider.value; });
-        rowsSlider.addEventListener('input', () => { rowsVal.textContent = rowsSlider.value; });
+        function updateBuildCost() {
+            const c = parseInt(colsSlider.value);
+            const r = parseInt(rowsSlider.value);
+            const cost = c * r * 2;
+            if (costDisplay) costDisplay.textContent = `Kosten: ${cost} credits (${c}×${r}×2)`;
+        }
+
+        colsSlider.addEventListener('input', () => { colsVal.textContent = colsSlider.value; updateBuildCost(); });
+        rowsSlider.addEventListener('input', () => { rowsVal.textContent = rowsSlider.value; updateBuildCost(); });
 
         // Floor color selection
         document.querySelectorAll('.floor-color-opt').forEach(opt => {
@@ -389,12 +459,215 @@ const Game = (() => {
         });
     }
 
+    // ===== CREDITS SYSTEM =====
+    function getCredits() { return player ? player.credits : 0; }
+
+    function addCredits(amount, desc) {
+        if (!player) return;
+        player.credits += amount;
+        logTransaction(desc || 'Credits ontvangen', amount);
+        updateCreditsUI();
+    }
+
+    function spendCredits(amount, desc) {
+        if (!player || player.credits < amount) return false;
+        player.credits -= amount;
+        logTransaction(desc || 'Credits uitgegeven', -amount);
+        updateCreditsUI();
+        return true;
+    }
+
+    function updateCreditsUI() {
+        const el = document.getElementById('credits-amount');
+        const walletEl = document.getElementById('wallet-balance');
+        if (el) el.textContent = player ? player.credits : 0;
+        if (walletEl) walletEl.textContent = player ? player.credits : 0;
+
+        // Pulse animation
+        const badge = document.getElementById('credits-display');
+        if (badge) {
+            badge.classList.remove('credits-change');
+            void badge.offsetWidth; // force reflow
+            badge.classList.add('credits-change');
+        }
+    }
+
+    function logTransaction(desc, amount) {
+        transactions.unshift({ desc, amount, time: Date.now() });
+        if (transactions.length > 20) transactions.pop();
+        renderTransactions();
+    }
+
+    function renderTransactions() {
+        const list = document.getElementById('transaction-list');
+        if (!list) return;
+        list.innerHTML = '';
+        transactions.slice(0, 10).forEach(tx => {
+            const el = document.createElement('div');
+            el.className = 'transaction-item';
+            const sign = tx.amount >= 0 ? '+' : '';
+            const cls = tx.amount >= 0 ? 'positive' : 'negative';
+            el.innerHTML = `<span class="tx-desc">${tx.desc}</span><span class="tx-amount ${cls}">${sign}${tx.amount}</span>`;
+            list.appendChild(el);
+        });
+    }
+
+    // ===== WALLET PANEL =====
+    function setupWalletPanel() {
+        // Click credits badge to open wallet
+        const badge = document.getElementById('credits-display');
+        if (badge) {
+            badge.addEventListener('click', () => {
+                toggleWalletPanel();
+            });
+        }
+    }
+
+    // ===== CLOTHING SYSTEM =====
+    function setupClothingPanel() {
+        const grid = document.getElementById('clothing-grid');
+        if (!grid) return;
+        clothingCatalog.forEach(item => {
+            const el = document.createElement('div');
+            el.classList.add('clothing-item');
+            el.id = 'cloth-' + item.id;
+            el.innerHTML = `
+                <span class="cloth-icon">${item.icon}</span>
+                <span class="cloth-name">${item.name}</span>
+                <span class="cloth-price">🪙${item.price}</span>
+            `;
+            el.addEventListener('click', () => handleClothingClick(item, el));
+            grid.appendChild(el);
+        });
+    }
+
+    function handleClothingClick(item, el) {
+        if (!player) return;
+        const owned = player.ownedClothing.includes(item.id);
+        if (!owned) {
+            // Buy
+            if (!spendCredits(item.price, `Kleding: ${item.name}`)) {
+                Chat.systemMessage(`Niet genoeg credits voor ${item.name}! (${item.price} credits nodig)`);
+                return;
+            }
+            player.ownedClothing.push(item.id);
+            Chat.systemMessage(`${item.name} gekocht! 👕`);
+        }
+        // Wear/toggle
+        const typeSlot = item.type; // hat, glasses, shirt, scarf
+        if (player.wearing[typeSlot] === item.id) {
+            delete player.wearing[typeSlot];
+            Chat.systemMessage(`${item.name} uitgedaan.`);
+        } else {
+            player.wearing[typeSlot] = item.id;
+            if (item.color) player.shirtColor = item.color;
+            Chat.systemMessage(`${item.name} aangedaan! ✨`);
+        }
+        updateClothingUI();
+    }
+
+    function updateClothingUI() {
+        clothingCatalog.forEach(item => {
+            const el = document.getElementById('cloth-' + item.id);
+            if (!el) return;
+            const owned = player.ownedClothing.includes(item.id);
+            const wearing = player.wearing[item.type] === item.id;
+            el.classList.toggle('owned', owned);
+            el.classList.toggle('wearing', wearing);
+            // Update inner HTML
+            const badge = owned ? '<span class="cloth-owned-badge">✓</span>' : '';
+            const priceText = owned ? (wearing ? '👤 Aan' : 'Aandoen') : `🪙${item.price}`;
+            el.innerHTML = `
+                ${badge}
+                <span class="cloth-icon">${item.icon}</span>
+                <span class="cloth-name">${item.name}</span>
+                <span class="cloth-price">${priceText}</span>
+            `;
+        });
+    }
+
+    // ===== QUIZ SYSTEM =====
+    function setupQuiz() {
+        quizUsedIndices = [];
+        quizIndex = 0;
+        quizScore = 0;
+        quizActive = false;
+    }
+
+    function showQuizQuestion() {
+        // Pick random unused question
+        const available = quizQuestions.map((_, i) => i).filter(i => !quizUsedIndices.includes(i));
+        if (available.length === 0 || quizIndex >= 3) {
+            endQuiz();
+            return;
+        }
+        const idx = available[Math.floor(Math.random() * available.length)];
+        quizUsedIndices.push(idx);
+        const q = quizQuestions[idx];
+
+        document.getElementById('quiz-question').textContent = `Vraag ${quizIndex + 1}/3: ${q.q}`;
+        document.getElementById('quiz-result').textContent = '';
+        document.getElementById('quiz-next-btn').style.display = 'none';
+
+        const answersDiv = document.getElementById('quiz-answers');
+        answersDiv.innerHTML = '';
+        q.answers.forEach((a, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-answer-btn';
+            btn.textContent = a;
+            btn.addEventListener('click', () => handleQuizAnswer(i, q.correct, btn, answersDiv));
+            answersDiv.appendChild(btn);
+        });
+    }
+
+    function handleQuizAnswer(selected, correct, btn, container) {
+        // Disable all buttons
+        container.querySelectorAll('.quiz-answer-btn').forEach((b, i) => {
+            b.disabled = true;
+            if (i === correct) b.classList.add('correct');
+        });
+
+        const resultEl = document.getElementById('quiz-result');
+        if (selected === correct) {
+            btn.classList.add('correct');
+            quizScore++;
+            addCredits(50, 'Quiz: goed antwoord');
+            resultEl.textContent = '✅ Correct! +50 credits';
+            resultEl.style.color = '#2ecc71';
+        } else {
+            btn.classList.add('wrong');
+            resultEl.textContent = '❌ Helaas, fout!';
+            resultEl.style.color = '#e74c3c';
+        }
+
+        quizIndex++;
+        if (quizIndex < 3) {
+            document.getElementById('quiz-next-btn').style.display = 'block';
+        } else {
+            setTimeout(() => endQuiz(), 1500);
+        }
+    }
+
+    function endQuiz() {
+        const resultEl = document.getElementById('quiz-result');
+        resultEl.style.color = '#ffd700';
+        resultEl.textContent = `Quiz klaar! ${quizScore}/3 goed = ${quizScore * 50} credits verdiend 🎉`;
+        document.getElementById('quiz-answers').innerHTML = '';
+        document.getElementById('quiz-question').textContent = '';
+        document.getElementById('quiz-next-btn').style.display = 'none';
+        quizActive = false;
+
+        setTimeout(() => {
+            document.getElementById('quiz-modal').style.display = 'none';
+        }, 2500);
+    }
+
     function setupFurniturePanel() {
         const grid = document.getElementById('furniture-grid');
         Furniture.getCatalog().forEach(item => {
             const el = document.createElement('div');
             el.classList.add('furniture-item');
-            el.innerHTML = `<span class="furni-icon">${item.icon}</span><span class="furni-name">${item.name}</span>`;
+            el.innerHTML = `<span class="furni-icon">${item.icon}</span><span class="furni-name">${item.name}</span><span class="furni-price">🪙${item.price}</span>`;
             el.addEventListener('click', () => {
                 document.querySelectorAll('.furniture-item').forEach(e => e.classList.remove('selected'));
                 if (selectedFurniture === item.id) {
@@ -539,8 +812,8 @@ const Game = (() => {
                     }
                     break;
                 case 'player':
-                    Avatar.draw(ctx, screen.x, screen.y, player.color, player.name,
-                        player.direction, isDancing, isWaving, animFrame);
+                    Avatar.draw(ctx, screen.x, screen.y, player.shirtColor || player.color, player.name,
+                        player.direction, isDancing, isWaving, animFrame, player.wearing);
                     break;
             }
         });
@@ -601,6 +874,13 @@ const Game = (() => {
         const cols = parseInt(colsSlider.value);
         const rows = parseInt(rowsSlider.value);
 
+        // Room costs credits based on size
+        const roomCost = cols * rows * 2;
+        if (!spendCredits(roomCost, `Kamer bouwen: ${name}`)) {
+            Chat.systemMessage(`Niet genoeg credits! Kamer bouwen kost ${roomCost} credits (${cols}×${rows}×2).`);
+            return;
+        }
+
         // Get selected floor color
         const selectedColorOpt = document.querySelector('.floor-color-opt.selected');
         const floorColor = selectedColorOpt?.dataset.floor || '#1a3a4a';
@@ -638,7 +918,7 @@ const Game = (() => {
         nameInput.value = '';
         descInput.value = '';
 
-        Chat.systemMessage(`Kamer "${name}" aangemaakt! Gebruik Meubels om in te richten.`);
+        Chat.systemMessage(`Kamer "${name}" aangemaakt! (-${cols * rows * 2} credits) Gebruik Meubels om in te richten.`);
     };
 
     window.toggleDance = () => {
@@ -656,6 +936,54 @@ const Game = (() => {
         isWaving = true;
         waveTimer = 90;
         Chat.systemMessage('Je zwaait! 👋');
+    };
+
+    window.toggleWalletPanel = () => {
+        const panel = document.getElementById('wallet-panel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        if (panel.style.display === 'block') {
+            updateCreditsUI();
+            renderTransactions();
+        }
+    };
+
+    window.toggleClothingPanel = () => {
+        const panel = document.getElementById('clothing-panel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        if (panel.style.display === 'block' && player) {
+            updateClothingUI();
+        }
+    };
+
+    window.startQuiz = () => {
+        if (quizActive) return;
+        quizActive = true;
+        quizIndex = 0;
+        quizScore = 0;
+        quizUsedIndices = [];
+        document.getElementById('quiz-modal').style.display = 'flex';
+        showQuizQuestion();
+    };
+
+    window.closeQuiz = () => {
+        document.getElementById('quiz-modal').style.display = 'none';
+        quizActive = false;
+    };
+
+    window.nextQuizQuestion = () => {
+        showQuizQuestion();
+    };
+
+    window.claimDailyBonus = () => {
+        if (dailyBonusClaimed) {
+            Chat.systemMessage('Je hebt de dagelijkse bonus al geclaimd!');
+            return;
+        }
+        dailyBonusClaimed = true;
+        addCredits(100, 'Dagelijkse login bonus');
+        Chat.systemMessage('Dagelijkse bonus geclaimd! +100 credits 🎁');
+        const btn = document.getElementById('daily-bonus-btn');
+        if (btn) { btn.disabled = true; btn.textContent = '✅ Bonus al geclaimd vandaag'; }
     };
 
     return { init, getPlayer, getPlayerName };

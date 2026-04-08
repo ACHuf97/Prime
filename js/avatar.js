@@ -1,7 +1,7 @@
 // ===== AFAS Hotel - Avatar System =====
 
 const Avatar = (() => {
-    function draw(ctx, screenX, screenY, color, name, direction, isDancing, isWaving, animFrame) {
+    function draw(ctx, screenX, screenY, color, name, direction, isDancing, isWaving, animFrame, accessories) {
         const baseY = screenY + Engine.TILE_H / 2;
 
         // Shadow
@@ -83,6 +83,80 @@ const Avatar = (() => {
         ctx.strokeStyle = '#2c3e50';
         ctx.lineWidth = 1;
         ctx.stroke();
+
+        // ===== Accessories =====
+        if (accessories) {
+            // Hat
+            if (accessories.hat === 'tophat') {
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(screenX - 8, baseY - 62 + bodyOffset, 16, 6);
+                ctx.fillRect(screenX - 5, baseY - 76 + bodyOffset, 10, 16);
+                ctx.fillStyle = '#2a2a3e';
+                ctx.fillRect(screenX - 5, baseY - 68 + bodyOffset, 10, 2);
+            } else if (accessories.hat === 'cap') {
+                ctx.fillStyle = '#3498db';
+                ctx.beginPath();
+                ctx.arc(screenX, baseY - 52 + bodyOffset, 10, Math.PI, 0);
+                ctx.fill();
+                ctx.fillRect(screenX - 2, baseY - 52 + bodyOffset, 14, 3);
+            } else if (accessories.hat === 'crown') {
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(screenX - 8, baseY - 58 + bodyOffset, 16, 5);
+                // Crown points
+                for (let i = -6; i <= 6; i += 4) {
+                    ctx.beginPath();
+                    ctx.moveTo(screenX + i - 2, baseY - 58 + bodyOffset);
+                    ctx.lineTo(screenX + i, baseY - 64 + bodyOffset);
+                    ctx.lineTo(screenX + i + 2, baseY - 58 + bodyOffset);
+                    ctx.fill();
+                }
+                // Gem
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath();
+                ctx.arc(screenX, baseY - 56 + bodyOffset, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Glasses
+            if (accessories.glasses === 'glasses') {
+                ctx.strokeStyle = '#1a1a1a';
+                ctx.lineWidth = 1.5;
+                ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                // Left lens
+                ctx.beginPath();
+                ctx.ellipse(screenX - 4 + eyeOffX, baseY - 48 + bodyOffset, 4, 3, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                // Right lens
+                ctx.beginPath();
+                ctx.ellipse(screenX + 4 + eyeOffX, baseY - 48 + bodyOffset, 4, 3, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                // Bridge
+                ctx.beginPath();
+                ctx.moveTo(screenX + eyeOffX, baseY - 48 + bodyOffset);
+                ctx.lineTo(screenX + eyeOffX, baseY - 48 + bodyOffset);
+                ctx.stroke();
+            } else if (accessories.glasses === 'roundglasses') {
+                ctx.strokeStyle = '#8B7355';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(screenX - 4 + eyeOffX, baseY - 48 + bodyOffset, 3, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(screenX + 4 + eyeOffX, baseY - 48 + bodyOffset, 3, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(screenX - 1 + eyeOffX, baseY - 48 + bodyOffset);
+                ctx.lineTo(screenX + 1 + eyeOffX, baseY - 48 + bodyOffset);
+                ctx.stroke();
+            }
+
+            // Scarf
+            if (accessories.scarf) {
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(screenX - 8, baseY - 36 + bodyOffset, 16, 4);
+                ctx.fillRect(screenX + 4, baseY - 36 + bodyOffset, 4, 10);
+            }
+        }
 
         // Name tag
         const tagY = baseY - 62 + bodyOffset;

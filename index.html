@@ -46,6 +46,10 @@
                 <span id="room-name-display">Ontvangsthal</span>
             </div>
             <div class="top-right">
+                <div id="credits-display" class="credits-badge">
+                    <span class="credits-icon">🪙</span>
+                    <span id="credits-amount">0</span>
+                </div>
                 <span id="user-display"></span>
             </div>
         </div>
@@ -89,6 +93,18 @@
                 <span class="btn-icon">🏗️</span>
                 <span>Bouw Kamer</span>
             </button>
+            <button class="toolbar-btn" id="wallet-btn" onclick="toggleWalletPanel()">
+                <span class="btn-icon">🪙</span>
+                <span>Wallet</span>
+            </button>
+            <button class="toolbar-btn" id="clothing-btn" onclick="toggleClothingPanel()">
+                <span class="btn-icon">👔</span>
+                <span>Kleding</span>
+            </button>
+            <button class="toolbar-btn" id="quiz-btn" onclick="startQuiz()">
+                <span class="btn-icon">🧠</span>
+                <span>Quiz</span>
+            </button>
             <button class="toolbar-btn" id="dance-btn" onclick="toggleDance()">
                 <span class="btn-icon">💃</span>
                 <span>Dans</span>
@@ -102,11 +118,60 @@
         <!-- Furniture Panel -->
         <div id="furniture-panel" style="display:none">
             <div class="panel-header">
-                <h3>Meubels plaatsen</h3>
+                <h3>Meubels Winkel</h3>
                 <button class="close-btn" onclick="toggleFurniturePanel()">&times;</button>
             </div>
             <div class="furniture-grid" id="furniture-grid"></div>
             <p class="furniture-hint">Klik op een meubel en dan op een tegel om te plaatsen</p>
+        </div>
+
+        <!-- Wallet Panel -->
+        <div id="wallet-panel" style="display:none">
+            <div class="panel-header">
+                <h3>🪙 AFAS Wallet</h3>
+                <button class="close-btn" onclick="toggleWalletPanel()">&times;</button>
+            </div>
+            <div class="wallet-content">
+                <div class="wallet-balance">
+                    <span class="wallet-balance-label">Saldo</span>
+                    <span class="wallet-balance-amount" id="wallet-balance">0</span>
+                    <span class="wallet-balance-currency">AFAS Credits</span>
+                </div>
+                <div class="wallet-actions">
+                    <button class="wallet-claim-btn" id="daily-bonus-btn" onclick="claimDailyBonus()">🎁 Claim Dagelijkse Bonus (+100)</button>
+                </div>
+                <div class="wallet-history">
+                    <h4>Transacties</h4>
+                    <div id="transaction-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clothing Panel -->
+        <div id="clothing-panel" style="display:none">
+            <div class="panel-header">
+                <h3>👔 Kleding Winkel</h3>
+                <button class="close-btn" onclick="toggleClothingPanel()">&times;</button>
+            </div>
+            <div class="clothing-grid" id="clothing-grid"></div>
+            <p class="furniture-hint">Klik op een item om te kopen en te dragen</p>
+        </div>
+
+        <!-- Quiz Modal -->
+        <div id="quiz-modal" style="display:none">
+            <div class="quiz-container">
+                <div class="panel-header">
+                    <h3>🧠 AFAS Quiz</h3>
+                    <button class="close-btn" onclick="closeQuiz()">&times;</button>
+                </div>
+                <div class="quiz-content">
+                    <p class="quiz-reward">Verdien 50 credits per goed antwoord!</p>
+                    <div id="quiz-question" class="quiz-question"></div>
+                    <div id="quiz-answers" class="quiz-answers"></div>
+                    <div id="quiz-result" class="quiz-result"></div>
+                    <button id="quiz-next-btn" class="quiz-next-btn" style="display:none" onclick="nextQuizQuestion()">Volgende Vraag →</button>
+                </div>
+            </div>
         </div>
 
         <!-- Edit Mode Indicator -->
@@ -141,6 +206,7 @@
                     <div class="floor-color-opt" data-floor="#3a3a4a" data-stroke="#4a4a5a" data-wall="#2a2a3a" style="background:#3a3a4a" title="Beton"></div>
                 </div>
                 <button id="build-create-btn" onclick="createCustomRoom()">Kamer Aanmaken</button>
+                <p class="furniture-hint" id="build-cost-display">Kosten: 200 credits (10×10×2)</p>
             </div>
         </div>
     </div>
